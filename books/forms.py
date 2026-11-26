@@ -25,10 +25,11 @@ class BookForm(forms.Form):
     )
 
     file_format = forms.ChoiceField(
-        label='Формат файла',
+        label='Способ сохранения',
         choices=[
             ('json', 'JSON'),
-            ('xml', 'XML')
+            ('xml', 'XML'),
+            ('db', 'База данных SQLite')
         ]
     )
 

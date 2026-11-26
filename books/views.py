@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import render, redirect
 
+from .models import Book
 from .forms import BookForm, UploadFileForm
 from .utils import (
     save_book,
@@ -14,39 +15,65 @@ from .utils import (
 
 
 # Страница добавления книги
+
 def add_book(request):
 
-    if request.method == 'POST':
+    if request.method == "POST":
 
         form = BookForm(request.POST)
 
         if form.is_valid():
 
             book = {
-                'title': form.cleaned_data['title'],
-                'author': form.cleaned_data['author'],
-                'year': form.cleaned_data['year'],
-                'pages': form.cleaned_data['pages']
+                "title": form.cleaned_data["title"],
+                "author": form.cleaned_data["author"],
+                "year": form.cleaned_data["year"],
+                "pages": form.cleaned_data["pages"]
             }
 
-            file_format = form.cleaned_data['file_format']
+            storage = form.cleaned_data['file_format']
 
-            save_book(book, file_format)
+            if storage == "db":
 
-            messages.success(
-                request,
-                'Книга успешно сохранена!'
-            )
+                # Проверяем наличие такой книги
+                exists = Book.objects.filter(
+                    title=book["title"],
+                    author=book["author"],
+                    year=book["year"],
+                    pages=book["pages"]
+                ).exists()
 
-            return redirect('book_list')
+                if exists:
+                    messages.warning(
+                        request,
+                        "Такая книга уже существует в базе данных!"
+                    )
+                else:
+                    Book.objects.create(**book)
+
+                    messages.success(
+                        request,
+                        "Книга успешно сохранена в SQLite!"
+                    )
+
+            else:
+
+                save_book(book, storage)
+
+                messages.success(
+                    request,
+                    f"Книга сохранена в формате {storage.upper()}!"
+                )
+
+            return redirect("book_list")
 
     else:
         form = BookForm()
 
     return render(
         request,
-        'books/add_book.html',
-        {'form': form}
+        "books/add_book.html",
+        {"form": form}
     )
 
 
