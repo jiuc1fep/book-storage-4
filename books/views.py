@@ -161,39 +161,45 @@ def upload_book(request):
 
 
 # Страница просмотра всех книг
+
 def book_list(request):
 
-    folder = get_books_folder()
+    source = request.GET.get("source", "files")
 
-    books = []
+    if source == "db":
 
-    files = sorted(folder.iterdir())
+        books = Book.objects.all().order_by("title")
 
-    for filepath in files:
+    else:
 
-        if not filepath.is_file():
-            continue
+        source = "files"
 
-        if filepath.suffix.lower() not in ['.json', '.xml']:
-            continue
+        folder = get_books_folder()
+        books = []
 
-        try:
+        files = sorted(folder.iterdir())
 
-            book = read_book(filepath)
+        for filepath in files:
 
-            book['filename'] = filepath.name
+            if not filepath.is_file():
+                continue
 
-            books.append(book)
+            if filepath.suffix.lower() not in [".json", ".xml"]:
+                continue
 
-        except (ValueError, KeyError, TypeError,
-                UnicodeError, OSError,
-                __import__('json').JSONDecodeError,
-                __import__('xml.etree.ElementTree',
-                           fromlist=['ParseError']).ParseError):
-            continue
+            try:
+                book = read_book(filepath)
+                book["filename"] = filepath.name
+                books.append(book)
+
+            except Exception:
+                continue
 
     return render(
         request,
-        'books/book_list.html',
-        {'books': books}
+        "books/book_list.html",
+        {
+            "books": books,
+            "source": source
+        }
     )
