@@ -4,6 +4,8 @@ import uuid
 from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import render, redirect
+from django.http import JsonResponse
+from django.db.models import Q
 
 from .models import Book
 from .forms import BookForm, UploadFileForm
@@ -203,3 +205,29 @@ def book_list(request):
             "source": source
         }
     )
+
+def search_books(request):
+
+    query = request.GET.get("q", "")
+
+    books = Book.objects.filter(
+        Q(title__icontains=query) |
+        Q(author__icontains=query)
+    )
+
+    results = []
+
+    for book in books:
+
+        results.append({
+            "id": book.id,
+            "title": book.title,
+            "author": book.author,
+            "year": book.year,
+            "pages": book.pages
+        })
+
+    return JsonResponse({
+        "books": results
+    })
+
