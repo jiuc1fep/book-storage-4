@@ -3,11 +3,12 @@ import uuid
 
 from django.conf import settings
 from django.contrib import messages
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
 from django.db.models import Q
 
 from .models import Book
+from .forms import BookModelForm
 from .forms import BookForm, UploadFileForm
 from .utils import (
     save_book,
@@ -230,4 +231,39 @@ def search_books(request):
     return JsonResponse({
         "books": results
     })
+
+def edit_book(request, book_id):
+
+    book = get_object_or_404(Book, id=book_id)
+
+    if request.method == "POST":
+
+        form = BookModelForm(
+            request.POST,
+            instance=book
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                "Книга успешно изменена!"
+            )
+
+            return redirect("/?source=db")
+
+    else:
+
+        form = BookModelForm(instance=book)
+
+    return render(
+        request,
+        "books/edit_book.html",
+        {
+            "form": form,
+            "book": book
+        }
+    )
 

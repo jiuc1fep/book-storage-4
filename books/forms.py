@@ -1,5 +1,6 @@
 from django import forms
 from datetime import date
+from .models import Book
 
 
 class BookForm(forms.Form):
@@ -38,3 +39,49 @@ class UploadFileForm(forms.Form):
     file = forms.FileField(
         label='Выберите JSON или XML файл'
     )
+
+
+class BookModelForm(forms.ModelForm):
+
+    class Meta:
+        model = Book
+
+        fields = [
+            "title",
+            "author",
+            "year",
+            "pages"
+        ]
+
+        labels = {
+            "title": "Название книги",
+            "author": "Автор",
+            "year": "Год издания",
+            "pages": "Количество страниц"
+        }
+
+        widgets = {
+            "title": forms.TextInput(
+                attrs={"class": "form-control"}
+            ),
+            "author": forms.TextInput(
+                attrs={"class": "form-control"}
+            ),
+            "year": forms.NumberInput(
+                attrs={"class": "form-control"}
+            ),
+            "pages": forms.NumberInput(
+                attrs={"class": "form-control"}
+            )
+        }
+
+    def clean_year(self):
+
+        year = self.cleaned_data["year"]
+
+        if year < 1450 or year > date.today().year:
+            raise forms.ValidationError(
+                "Укажите корректный год издания."
+            )
+
+        return year
