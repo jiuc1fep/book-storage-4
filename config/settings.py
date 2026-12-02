@@ -27,6 +27,10 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['bookstorage4.de2.netrun.io']
 
+CSRF_TRUSTED_ORIGINS = [
+    "https://bookstorage4.de2.netrun.io",
+]
+
 
 # Application definition
 
