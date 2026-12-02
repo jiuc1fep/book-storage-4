@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-sqcyy0gf%s#b!u%v6%gmg@37^^q!6g*krc@lea1d86=9h8efo$
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["https://bookstorage4.de2.netrun.io"]
+ALLOWED_HOSTS = ['bookstorage4.de2.netrun.io']
 
 
 # Application definition
