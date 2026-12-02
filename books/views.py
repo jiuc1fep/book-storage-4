@@ -267,3 +267,18 @@ def edit_book(request, book_id):
         }
     )
 
+def delete_book(request, book_id):
+
+    if request.method == "POST":
+
+        book = get_object_or_404(Book, id=book_id)
+
+        book.delete()
+
+        messages.success(
+            request,
+            "Книга успешно удалена!"
+        )
+
+    return redirect("/?source=db")
+
