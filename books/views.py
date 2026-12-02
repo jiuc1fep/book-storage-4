@@ -209,24 +209,27 @@ def book_list(request):
 
 def search_books(request):
 
-    query = request.GET.get("q", "")
+    query = request.GET.get("q", "").strip().casefold()
 
-    books = Book.objects.filter(
-        Q(title__icontains=query) |
-        Q(author__icontains=query)
-    )
+    books = Book.objects.all()
 
     results = []
 
     for book in books:
 
-        results.append({
-            "id": book.id,
-            "title": book.title,
-            "author": book.author,
-            "year": book.year,
-            "pages": book.pages
-        })
+        title = book.title.casefold()
+        author = book.author.casefold()
+
+        # Регистронезависимый поиск
+        if query in title or query in author:
+
+            results.append({
+                "id": book.id,
+                "title": book.title,
+                "author": book.author,
+                "year": book.year,
+                "pages": book.pages
+            })
 
     return JsonResponse({
         "books": results
